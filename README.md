@@ -122,3 +122,9 @@ A xquery script 'stat.xql' in modules can be used to create a report of the cont
 This will execute the module five minutes past noon and midnight. It will be
 executed with the "guest" user identity, so the permission bits here have to be
 set to "setuid" and "execute".
+
+## HXWD MCP
+
+The standalone [HXWD MCP service](hxwd-mcp/README.md) serves translation
+comparisons, concept exploration, and corpus search from a read-only
+snapshot.
