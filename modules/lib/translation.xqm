@@ -92,6 +92,12 @@ let $user := sm:id()//sm:real/sm:username/text()
 let $tru := collection($config:tls-user-root|| $user || "/translations")/tei:TEI[@xml:id=$trid]
 , $trc := collection($config:tls-translation-root)//tei:TEI[@xml:id=$trid]
 , $rn := collection($config:tls-data-root||"/notes/research")//tei:TEI[@xml:id=$trid]
+(: 2026-12-08 - a finished AI translation can share its xml:id with a leftover
+   request stub in /queue (the stub is not removed when the result is stored in
+   /ai). Callers that take the first hit, e.g. the PDF export (lxp:selection),
+   would then select the empty stub and export without any translation.
+   List documents that carry translated segments before empty placeholders. :)
+, $trc := ($trc[tei:text/tei:body//tei:seg[@corresp]], $trc[not(tei:text/tei:body//tei:seg[@corresp])])
 , $trfile := if ($tru) then $tru else if ($trc) then $trc else $rn
 return $trfile
 };
