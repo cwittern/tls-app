@@ -44,6 +44,20 @@ As noted under requirements above. The full *TLS* app depends on two further dat
 
 The app in in this repository will attempt to download and install these apps when following the installation procedure. If for any reasons the data-apps are unavailable, the installation process will be aborted. You can find out more about the contents of the data packages by following the links above.
 
+## Text citations and DTS
+
+Enter `LY`, `LY 2`, or `LY 2.12` in the text or title search to open the Lunyu, its second chapter, or section 2.12. When a text has no encoded numbering at a level, chapter and section positions follow the order of the nonempty divisions or text blocks. Those positions can shift when the source structure changes.
+
+To assign an editorial shortcut, add a TEI title in the text's `titleStmt`, for example `<title type="short" subtype="tls-shortcut" xml:lang="zh-Latn">LY</title>`. The search also accepts project abbreviations from `tls-texts/meta/textdates.xml` and initials drawn from the pinyin of existing titles. A shortcut shared by several works at the same priority presents a choice.
+
+The read-only [DTS 1.0](https://dtsapi.org/specifications/versions/v1.0/) API starts at `/api/dts/` under the app's URL. Follow the Entry endpoint's URI templates for Collection, Navigation, and Document. Collection membership follows the source TEI's `catRef[@scheme="#kr-categories"]` and the Kanripo taxonomy.
+
+```text
+api/dts/collection?id=KR1h
+api/dts/navigation?resource=KR1h0004&down=1
+api/dts/document?resource=KR1h0004&ref=2.12
+```
+
 ## Upgrading eXist-db on the TLS server
 
 The current server runs eXist-db 6.4.0 on Java 8 from `/data/tls-exist`.

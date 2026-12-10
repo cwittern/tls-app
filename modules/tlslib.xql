@@ -10,6 +10,7 @@ xquery version "3.1";
 
 module namespace tlslib="http://hxwd.org/lib";
 
+import module namespace cat="http://hxwd.org/lib/text-catalog" at "lib/text-catalog.xqm";
 import module namespace config="http://hxwd.org/config" at "config.xqm";
 
 (:import module namespace krx="http://hxwd.org/krx-utils" at "krx-utils.xql";:)
@@ -892,16 +893,16 @@ declare function tlslib:get-first-seg($location, $mode, $first){
 return
      if (contains($location, '_')) then
        let $textid := tokenize($location, '_')[1]
-       let $firstseg := collection($config:tls-texts-root)//tei:seg[@xml:id=$location]
-       return
-         $firstseg
+       let $matches := collection($config:tls-texts-root)//tei:seg[@xml:id=$location]
+       let $preferred := cat:preferred($matches/ancestor::tei:TEI)
+       return ($matches[ancestor::tei:TEI is $preferred])[1]
      else
       if (not($mode = 'visit') and collection($config:tls-manifests)//mf:manifest[@xml:id=$location]) then 
       (:  krx:show-manifest(collection($config:tls-manifests)//mf:manifest[@xml:id=$location]) :) ()
      else
       let $firstdiv := 
          if ($first = 'true') then 
-            collection($config:tls-texts-root)//tei:TEI[@xml:id=$location]//tei:body/tei:div[1]
+            cat:preferred(collection($config:tls-texts-root)/tei:TEI[@xml:id=$location])//tei:body/tei:div[1]
          else
             let $rec := $usercoll//tei:list[@type='visit']/tei:item[@xml:id=$location]
             
@@ -917,12 +918,12 @@ return
             if ($visit) then 
              let $rst := collection($config:tls-texts-root)//tei:seg[@xml:id=$visit]
              return if ($rst) then $rst else 
-               let $doc := collection($config:tls-texts-root)//tei:TEI[@xml:id=$location]
+               let $doc := cat:preferred(collection($config:tls-texts-root)/tei:TEI[@xml:id=$location])
 (:                , $l := log:info($app:log, "Loading text, no visit" || count($doc)):)
                return
                  subsequence($doc//tei:body, 1, 1)
             else          
-             let $doc := collection($config:tls-texts-root)//tei:TEI[@xml:id=$location]
+             let $doc := cat:preferred(collection($config:tls-texts-root)/tei:TEI[@xml:id=$location])
 (:                , $l := log:info($app:log, "Loading text, all failed: " || count($doc)):)
              return
                subsequence($doc//tei:body, 1, 1)
@@ -1588,6 +1589,7 @@ declare function tlslib:get-obs-node($type as xs:string){
 declare function tlslib:textinfo($textid){
 let   $user := sm:id()//sm:real/sm:username/text(),
       $d := collection($config:tls-texts-root)//tei:TEI[@xml:id=$textid],
+      $handles := cat:preferred($d) ! cat:handles(.),
       $cat := lmd:get-metadata($d, "kr-categories"),
       $datecat := lmd:get-metadata($d, "tls-dates"),
       $charcount := lmd:get-metadata($d, "extent"),
@@ -1599,6 +1601,13 @@ let   $user := sm:id()//sm:real/sm:username/text(),
       $loewe := doc($config:tls-data-root||"/bibliography/loewe-ect.xml")//tei:bibl[tei:ref[@target = "#"||$textid]]
 return
       <div class="col">
+         {if ($handles) then
+             <div class="row">
+                 <div class="col-sm-1"/>
+                 <div class="col-sm-2"><strong class="float-right">Search shortcut</strong></div>
+                 <div class="col-sm-9">{string-join($handles/string(), ", ")}</div>
+             </div>
+          else ()}
          <div class="row">
            <div class="col-sm-1"/>
            <div class="col-sm-2"><span class="font-weight-bold float-right">Edition:</span></div>

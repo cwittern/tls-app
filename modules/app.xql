@@ -479,7 +479,7 @@ return
 (: 2023-05-12 - now using search.html?query=&search-type=12 , this will be phased out.  :) 
 declare function app:textlist(){
 (: this is also quite expensive, need to cache... :)
-    let $titles := map:merge(for $t in collection(concat($config:tls-texts-root, '/tls'))//tei:titleStmt/tei:title
+    let $titles := map:merge(for $t in collection(concat($config:tls-texts-root, '/tls'))//tei:titleStmt/tei:title[not(@subtype = "tls-shortcut")]
             let $textid := data($t/ancestor::tei:TEI/@xml:id)
             return map:entry($textid, $t/text()))
     let $fv := function($k, $v){$v}
@@ -575,7 +575,7 @@ declare function app:textlist(){
     return    
     <div class="tab-pane" id="{$b}" role="tabpanel">
     <ul>{
-    for $title in collection($coll)//tei:titleStmt/tei:title
+    for $title in collection($coll)//tei:titleStmt/tei:title[not(@subtype = "tls-shortcut")]
      let $textid := data($title/ancestor::tei:TEI/@xml:id)
      where string-length(string-join($title/text(), '')) > 0
     return

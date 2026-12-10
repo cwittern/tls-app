@@ -72,7 +72,7 @@ return $def
 : @param $txtid
 :)
 declare function lu:get-title($txtid as xs:string?){
-let $title := string-join(collection($config:tls-texts-root) //tei:TEI[@xml:id=$txtid]//tei:titleStmt/tei:title/text(), "・")
+let $title := string-join(collection($config:tls-texts-root) //tei:TEI[@xml:id=$txtid]//tei:titleStmt/tei:title[not(@subtype = "tls-shortcut")]/text(), "・")
 return $title
 };
 
